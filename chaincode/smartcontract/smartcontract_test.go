@@ -310,7 +310,7 @@ func TestInitLedger(t *testing.T) {
 
 	a, err = cc.ReadArtifact(ctx, "ART-2026-00002")
 	require.NoError(t, err)
-	require.Equal(t, "Dorothea Lange", a.Author)
+	require.Equal(t, "Ansel Adams", a.Author)
 
 	// next registration must continue from 00003
 	next, err := cc.RegisterArtifact(ctx, "FFF", "SHA-256", "X", "Y", 1900, "t", "d", "o")
