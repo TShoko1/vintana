@@ -1,0 +1,47 @@
+# === Зависимости ===
+node_modules/
+backend/node_modules/
+
+# === Runtime-данные backend ===
+# Оффчейн-хранилище генерируется автоматически при первом запуске.
+backend/data/offchain.json
+# Загрузки — временные файлы пользовательских изображений.
+backend/uploads/*
+!backend/uploads/.gitkeep
+# Локальные настройки окружения.
+backend/.env
+
+# === Сборочные артефакты chaincode ===
+chaincode/vintana
+chaincode/vintana.exe
+# vendor/ оставляем в git — нужен для воспроизводимой Docker-сборки в офлайне.
+# Если хочешь экономить место в репо — раскомментируй следующую строку:
+# chaincode/vendor/
+
+# === Логи ===
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# === IDE / редакторы ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.bak
+
+# === ОС ===
+Thumbs.db
+ehthumbs.db
+.DS_Store
+desktop.ini
+
+# === Прочее ===
+*.tmp
+*.cache
+
+# === README пока не пишем — добавим позже ===
+# Когда будешь готов закоммитить README — удали следующую строку.
+README.md

@@ -1,0 +1,23 @@
+{
+  "name": "vintana-backend",
+  "version": "0.1.0",
+  "description": "Backend для прототипа гибридной сертификации артефактов (ВКР, гл. 3)",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.0",
+    "@hyperledger/fabric-gateway": "^1.10.0",
+    "express": "^4.21.0",
+    "multer": "^2.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "optionalDependencies": {
+    "gost-crypto": "^1.0.6"
+  }
+}

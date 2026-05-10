@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Vintana — гибридная сертификация артефактов</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo">◆</span>
+            <div>
+                <h1>Vintana</h1>
+                <p>Прототип модели гибридной сертификации физических артефактов на Hyperledger Fabric</p>
+            </div>
+        </div>
+        <div class="topbar-controls">
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему оформления" title="Переключить светлую/тёмную тему">
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <line x1="12" y1="2" x2="12" y2="4"/>
+                    <line x1="12" y1="20" x2="12" y2="22"/>
+                    <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+                    <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+                    <line x1="2" y1="12" x2="4" y2="12"/>
+                    <line x1="20" y1="12" x2="22" y2="12"/>
+                    <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+                    <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+                </svg>
+                <span class="theme-label" id="themeLabel">Тёмная</span>
+            </button>
+            <div class="identity-box">
+                <label for="identity">Активная личность (MSP)</label>
+                <select id="identity"></select>
+                <p class="muted" id="identityInfo"></p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="dashboard">Реестр</button>
+            <button class="tab" data-tab="register">Регистрация (FR-01)</button>
+            <button class="tab" data-tab="transfer">Передача прав (FR-03)</button>
+            <button class="tab" data-tab="verify">Проверка (FR-04)</button>
+            <button class="tab" data-tab="provenance">Провенанс (FR-05)</button>
+        </nav>
+
+        <section id="dashboard" class="panel active">
+            <div class="panel-head">
+                <h2>Реестр зарегистрированных артефактов</h2>
+                <button class="btn-secondary" id="refreshList">Обновить</button>
+            </div>
+            <p class="muted" id="dashboardStatus">Загрузка...</p>
+            <div id="artifactsList" class="cards"></div>
+        </section>
+
+        <section id="register" class="panel">
+            <h2>Регистрация артефакта</h2>
+            <p class="muted">FR-01: загружается изображение, бэкенд считает хеш (ГОСТ Р 34.11-2012 или SHA-256), смарт-контракт фиксирует запись с уникальным ID.</p>
+            <form id="registerForm" class="grid-form" enctype="multipart/form-data">
+                <label>Автор<input name="author" required placeholder="Henri Cartier-Bresson"></label>
+                <label>Название<input name="title" required placeholder="Behind the Gare Saint-Lazare"></label>
+                <label>Год<input name="year" type="number" min="1800" max="2100" required value="1932"></label>
+                <label>Техника<input name="technique" placeholder="желатиносеребряный отпечаток"></label>
+                <label>Размеры<input name="dimensions" placeholder="30x40 см"></label>
+                <label>Идентификатор владельца (Owner_ID)<input name="ownerID" required placeholder="alice@gallery.example"></label>
+                <label>ФИО владельца (оффчейн)<input name="ownerFullName" placeholder="Alice Petrov"></label>
+                <label>E-mail владельца (оффчейн)<input name="ownerEmail" type="email" placeholder="alice@example.com"></label>
+                <label class="full-width">Фотография (.jpg/.png)<input name="image" type="file" accept="image/*" required></label>
+                <label class="full-width">
+                    Алгоритм хеширования
+                    <select name="hashAlgorithm">
+                        <option value="">по умолчанию (см. /api/health)</option>
+                        <option value="SHA-256">SHA-256</option>
+                        <option value="GOST_R_34.11-2012">ГОСТ Р 34.11-2012 (Стрибог)</option>
+                    </select>
+                </label>
+                <button type="submit" class="btn-primary full-width">Зарегистрировать</button>
+            </form>
+            <div id="registerResult" class="result"></div>
+        </section>
+
+        <section id="transfer" class="panel">
+            <h2>Передача прав владения</h2>
+            <p class="muted">FR-03: смарт-контракт допускает передачу либо текущим владельцем (по совпадению идентичности), либо регистратором (Org1MSP) в режиме нотариата офлайн-подписанной сделки.</p>
+            <form id="transferForm" class="grid-form">
+                <label class="full-width">ID артефакта<input name="artifactId" required placeholder="ART-2026-00001"></label>
+                <label class="full-width">Новый владелец (Owner_ID)<input name="newOwnerID" required placeholder="bob@auction.example"></label>
+                <label>ФИО (оффчейн)<input name="newOwnerFullName"></label>
+                <label>E-mail (оффчейн)<input name="newOwnerEmail" type="email"></label>
+                <button type="submit" class="btn-primary full-width">Передать права</button>
+            </form>
+            <div id="transferResult" class="result"></div>
+        </section>
+
+        <section id="verify" class="panel">
+            <h2>Проверка подлинности</h2>
+            <p class="muted">FR-04: загруженная фотография хешируется, хеш сверяется с эталоном из блокчейна. Совпадение → ПОДЛИННО, расхождение → ПОДДЕЛКА.</p>
+            <form id="verifyForm" class="grid-form" enctype="multipart/form-data">
+                <label class="full-width">ID артефакта<input name="artifactId" required placeholder="ART-2026-00001"></label>
+                <label class="full-width">Фотография для проверки<input name="image" type="file" accept="image/*" required></label>
+                <button type="submit" class="btn-primary full-width">Проверить</button>
+            </form>
+            <div id="verifyResult" class="result"></div>
+        </section>
+
+        <section id="provenance" class="panel">
+            <h2>История владения (провенанс)</h2>
+            <p class="muted">FR-05: цепочка передач владения, восстановленная из массива provenance в записи блокчейна.</p>
+            <form id="provenanceForm" class="grid-form">
+                <label class="full-width">ID артефакта<input name="artifactId" required placeholder="ART-2026-00001"></label>
+                <button type="submit" class="btn-primary full-width">Получить</button>
+            </form>
+            <div id="provenanceResult" class="result"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>ВКР «Модель гибридной сертификации физических артефактов на основе технологии блокчейн» — (демонстрационный прототип)</p>
+        <p class="copy">&copy; 2026 г.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
