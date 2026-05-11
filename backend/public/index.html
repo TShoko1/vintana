@@ -99,12 +99,21 @@
         </section>
 
         <section id="verify" class="panel">
-            <h2>Проверка подлинности</h2>
-            <p class="muted">FR-04: загруженная фотография хешируется, хеш сверяется с эталоном из блокчейна. Совпадение → ПОДЛИННО, расхождение → ПОДДЕЛКА.</p>
+            <h2>Проверка подлинности цифрового образа</h2>
+            <p class="muted">
+                FR-04: загрузите мастер-файл артефакта (тот же, что регистратор внёс в реестр).
+                Backend вычислит его хеш и сверит с эталоном в блокчейне.
+                Совпадение → цифровая копия не подделана и соответствует записи регистратора.
+                Расхождение → файл отличается от зарегистрированного оригинала.
+            </p>
+            <p class="muted" style="font-size:12px; margin-top:8px;">
+                <b>Важно:</b> сверка работает на уровне байтов файла, а не визуального содержания.
+                Связь «физический объект ↔ мастер-файл» устанавливает доверенный регистратор на этапе регистрации.
+            </p>
             <form id="verifyForm" class="grid-form" enctype="multipart/form-data">
                 <label class="full-width">ID артефакта<input name="artifactId" required placeholder="ART-2026-00001"></label>
-                <label class="full-width">Фотография для проверки<input name="image" type="file" accept="image/*" required></label>
-                <button type="submit" class="btn-primary full-width">Проверить</button>
+                <label class="full-width">Мастер-файл для проверки<input name="image" type="file" accept="image/*" required></label>
+                <button type="submit" class="btn-primary full-width">Сверить хеш с реестром</button>
             </form>
             <div id="verifyResult" class="result"></div>
         </section>

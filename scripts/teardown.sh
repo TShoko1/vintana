@@ -7,10 +7,20 @@ FABRIC_SAMPLES="${FABRIC_SAMPLES:-$(cd "${PROJECT_ROOT}/../fabric-samples" && pw
 CC_NAME="${CC_NAME:-vintana}"
 
 echo "==> Останавливаю CCaaS-контейнеры чейнкода..."
-docker ps -a --format '{{.Names}}' | grep -E "${CC_NAME}_ccaas" | xargs -r docker rm -f
+# Используем awk вместо grep чтобы не падать с set -e когда матчей нет.
+mapfile -t CCAAS < <(docker ps -a --format '{{.Names}}' | awk -v cc="${CC_NAME}_ccaas" '$0 ~ cc')
+if [[ ${#CCAAS[@]} -gt 0 ]]; then
+    docker rm -f "${CCAAS[@]}"
+    echo "    удалены: ${CCAAS[*]}"
+else
+    echo "    CCaaS-контейнеры не найдены (нечего останавливать)"
+fi
 
+echo
 echo "==> Останавливаю test-network..."
 cd "${FABRIC_SAMPLES}/test-network"
 ./network.sh down
 
+echo
 echo "==> Готово. Контейнеры удалены, тома очищены."
+echo "    Для нового деплоя: ./scripts/deployChaincode.sh"
