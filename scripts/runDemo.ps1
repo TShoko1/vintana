@@ -7,6 +7,8 @@ param(
     [string]$HashAlgorithm = 'GOST_R_34.11-2012'
 )
 
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
 $root = Split-Path $PSScriptRoot -Parent
 $backend = Join-Path $root 'backend'
 
@@ -21,4 +23,10 @@ $env:DEFAULT_IDENTITY = $DefaultIdentity
 $env:HASH_ALGORITHM = $HashAlgorithm
 
 Set-Location $backend
-& "${env:ProgramFiles}\nodejs\npm.cmd" start
+
+$npm = Get-Command npm.cmd -ErrorAction SilentlyContinue
+if (-not $npm) {
+    Write-Error "npm не найден в PATH. Установите Node.js или добавьте каталог nodejs в PATH."
+    exit 1
+}
+& $npm.Source start

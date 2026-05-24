@@ -20,7 +20,7 @@ type SmartContract struct {
 	contractapi.Contract
 }
 
-// Artifact — ончейн-запись об артефакте (см. таблицу 11 ВКР).
+// Artifact — ончейн-запись об артефакте.
 type Artifact struct {
 	ID               string            `json:"id"`
 	ImageHash        string            `json:"imageHash"`
@@ -355,7 +355,7 @@ func (s *SmartContract) GetAllArtifacts(ctx contractapi.TransactionContextInterf
 	return out, nil
 }
 
-// GetProvenance returns ownership history of the artifact.
+// GetProvenancе returns ownership history of the artifact.
 func (s *SmartContract) GetProvenance(ctx contractapi.TransactionContextInterface, id string) ([]ProvenanceEntry, error) {
 	a, err := s.ReadArtifact(ctx, id)
 	if err != nil {
